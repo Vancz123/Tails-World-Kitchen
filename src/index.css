@@ -1,0 +1,120 @@
+:root {
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  color: #26334d;
+  background: #f7fbff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f7fbff;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.btn,
+.navbar-links button,
+.location-tabs button,
+.brand,
+.btn-link {
+  position: relative;
+  border-radius: 14px 18px 13px 17px;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+
+.btn {
+  border-width: 2px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 4px 0 rgba(38, 51, 77, 0.22),
+    0 8px 18px rgba(38, 51, 77, 0.12);
+}
+
+.btn:hover,
+.navbar-links button:hover,
+.location-tabs button:hover,
+.brand:hover {
+  transform: translateY(-2px) rotate(-0.35deg);
+  filter: saturate(1.12);
+}
+
+.btn:active,
+.navbar-links button:active,
+.location-tabs button:active,
+.brand:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 3px rgba(38, 51, 77, 0.18),
+    0 1px 0 rgba(38, 51, 77, 0.18);
+}
+
+.btn:focus-visible,
+.navbar-links button:focus-visible,
+.location-tabs button:focus-visible,
+.brand:focus-visible {
+  outline: 3px solid #ffd75e;
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  --bs-btn-bg: #1261a0;
+  --bs-btn-border-color: #0b4678;
+  --bs-btn-hover-bg: #0d4d81;
+  --bs-btn-hover-border-color: #073653;
+  --bs-btn-active-bg: #0b436e;
+  --bs-btn-active-border-color: #073653;
+  --bs-btn-color: #fff;
+}
+
+.btn-success {
+  --bs-btn-bg: #2b9a67;
+  --bs-btn-border-color: #1c704a;
+  --bs-btn-hover-bg: #237f55;
+  --bs-btn-hover-border-color: #185b3d;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #1261a0;
+  --bs-btn-border-color: #1261a0;
+  --bs-btn-hover-bg: #1261a0;
+  --bs-btn-hover-border-color: #0b4678;
+  --bs-btn-active-bg: #0d4d81;
+  --bs-btn-active-border-color: #073653;
+}
+
+.btn-outline-light {
+  border-color: #ffd75e;
+  color: #ffd75e;
+}
+
+.btn-link {
+  color: #1261a0;
+  text-decoration: none;
+}
+
+.btn-link:hover {
+  color: #0d4d81;
+  text-decoration: underline;
+}
