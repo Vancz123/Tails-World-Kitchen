@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { removeSession } from '../../auth/sessionStorage'
 import { apiRequest } from '../../services/api'
 
 const ROLE_LABELS = {
@@ -7,7 +8,7 @@ const ROLE_LABELS = {
   kitchen: 'Cozinha',
 }
 
-export function AppShell({ session, clearSession, children }) {
+export function AppShell({ session, children }) {
   const navigate = useNavigate()
   const goTo = (pathname, hash) =>
     navigate({ pathname, ...(hash ? { hash: `#${hash}` } : {}) })
@@ -19,8 +20,8 @@ export function AppShell({ session, clearSession, children }) {
       console.error('Não foi possível terminar a sessão no servidor.', error)
     }
 
-    clearSession()
-    navigate('/')
+    removeSession()
+    window.location.replace(`${window.location.origin}/`)
   }
 
   return (

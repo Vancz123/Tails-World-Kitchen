@@ -19,11 +19,11 @@ import { ForbiddenPage } from './pages/ForbiddenPage'
 import './App.css'
 
 function App() {
-  const { session, saveSession, clearSession } = useSession()
+  const { session, saveSession } = useSession()
 
   return (
     <BrowserRouter>
-      <AppShell session={session} clearSession={clearSession}>
+      <AppShell session={session}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route

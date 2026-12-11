@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import tailsImage from '../assets/tails-adventure.png'
 import { apiRequest } from '../services/api'
 
@@ -9,10 +9,6 @@ export function LoginPage({ session, saveSession }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (session) navigate(`/${session.role}`, { replace: true })
-  }, [navigate, session])
 
   const submit = async (event) => {
     event.preventDefault()
@@ -30,6 +26,10 @@ export function LoginPage({ session, saveSession }) {
     }
 
     setLoading(false)
+  }
+
+  if (session) {
+    return <Navigate to={`/${session.role}`} replace />
   }
 
   return (
