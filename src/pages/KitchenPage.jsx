@@ -34,7 +34,7 @@ export function KitchenPage() {
     setError('')
     try {
       await apiRequest(`/orders/${id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         body: JSON.stringify({ status }),
       })
       await loadOrders()

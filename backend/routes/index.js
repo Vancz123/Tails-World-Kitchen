@@ -25,7 +25,7 @@ router.get(
   orders.listOrders,
 )
 router.post('/orders', authenticate, authorize('consumer'), orders.createOrder)
-router.patch(
+router.put(
   '/orders/:id',
   authenticate,
   authorize('consumer', 'manager', 'kitchen'),

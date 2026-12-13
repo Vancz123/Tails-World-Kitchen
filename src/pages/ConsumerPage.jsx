@@ -81,7 +81,7 @@ export function ConsumerPage({ session }) {
     setError('')
     try {
       await apiRequest(`/orders/${id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         body: JSON.stringify({ status: 'received' }),
       })
       await loadOrders()
