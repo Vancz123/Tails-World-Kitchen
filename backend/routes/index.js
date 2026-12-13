@@ -14,6 +14,12 @@ router.post('/auth/logout', authenticate, auth.logout)
 
 router.post('/users', authenticate, authorize('manager'), users.createAccount)
 router.get('/users', authenticate, authorize('manager'), users.listAccounts)
+router.put(
+  '/users/:id',
+  authenticate,
+  authorize('manager'),
+  users.updateRole,
+)
 
 router.get('/menu', menu.listMenu)
 router.post('/menu', authenticate, authorize('manager'), menu.addMenuItem)

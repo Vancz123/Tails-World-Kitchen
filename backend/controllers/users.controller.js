@@ -47,3 +47,24 @@ export const createAccount = (request, response) => {
   const user = createUser({ name, email, password, role })
   response.status(201).json({ user: publicUser(user) })
 }
+
+export const updateRole = (request, response) => {
+  const userId = Number(request.params.id)
+  const { role } = request.body
+
+  if (!validRoles.includes(role)) {
+    return response.status(400).json({
+      message: 'Seleciona um papel válido.',
+    })
+  }
+
+  const user = store.users.find((item) => item.id === userId)
+  if (!user) {
+    return response.status(404).json({
+      message: 'Conta não encontrada.',
+    })
+  }
+
+  user.role = role
+  response.json({ user: publicUser(user) })
+}

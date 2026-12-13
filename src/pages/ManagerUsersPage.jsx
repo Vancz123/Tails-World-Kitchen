@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../services/api'
 
-export function ManagerUsersPage() {
+export function ManagerUsersPage({ session, saveSession }) {
   const [users, setUsers] = useState([])
   const [form, setForm] = useState({
     name: '',
@@ -11,6 +11,7 @@ export function ManagerUsersPage() {
   })
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [updatingUserId, setUpdatingUserId] = useState(null)
 
   const loadUsers = () =>
     apiRequest('/users')
@@ -35,6 +36,31 @@ export function ManagerUsersPage() {
       setNotice('Conta criada com sucesso.')
     } catch (requestError) {
       setError(requestError.message)
+    }
+  }
+
+  const updateRole = async (userId, role) => {
+    setError('')
+    setNotice('')
+    setUpdatingUserId(userId)
+    try {
+      const data = await apiRequest(`/users/${userId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ role }),
+      })
+      setUsers((current) =>
+        current.map((user) =>
+          user.id === userId ? { ...user, role: data.user.role } : user,
+        ),
+      )
+      if (session.email === users.find((user) => user.id === userId)?.email) {
+        saveSession({ ...session, role: data.user.role })
+      }
+      setNotice('Papel da conta atualizado com sucesso.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setUpdatingUserId(null)
     }
   }
 
@@ -125,13 +151,22 @@ export function ManagerUsersPage() {
               <div>
                 <strong>{user.name}</strong>
                 <small>{user.email}</small>
-                <small>
-                  {user.role === 'manager'
-                    ? 'Gestor'
-                    : user.role === 'kitchen'
-                      ? 'Cozinha'
-                      : 'Consumidor'}
-                </small>
+                <label className="role-control">
+                  Papel
+                  <select
+                    className="role-select"
+                    value={user.role}
+                    onChange={(event) =>
+                      updateRole(user.id, event.target.value)
+                    }
+                    disabled={updatingUserId === user.id}
+                    aria-label={`Alterar papel de ${user.name}`}
+                  >
+                    <option value="consumer">Consumidor</option>
+                    <option value="kitchen">Cozinha</option>
+                    <option value="manager">Gestor</option>
+                  </select>
+                </label>
               </div>
             </div>
           ))}

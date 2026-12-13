@@ -1112,6 +1112,28 @@ footer {
   color: #bbcad6;
 }
 
+.role-control {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  color: #bbcad6;
+  font-size: 0.82rem;
+}
+
+.role-select {
+  padding: 7px 30px 7px 10px;
+  border: 1px solid #62758b;
+  border-radius: 8px;
+  background: #fff;
+  color: #26334d;
+  font-size: 0.9rem;
+}
+
+.role-select:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .order-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

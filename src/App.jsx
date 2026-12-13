@@ -53,7 +53,10 @@ function App() {
             path="/manager/users"
             element={
               <ProtectedRoute session={session} role="manager">
-                <ManagerUsersPage />
+                <ManagerUsersPage
+                  session={session}
+                  saveSession={saveSession}
+                />
               </ProtectedRoute>
             }
           />
