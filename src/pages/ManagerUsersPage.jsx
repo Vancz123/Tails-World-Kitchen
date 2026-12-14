@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { AlertMessage } from '../components/AlertMessage'
+import { StatusButton } from '../components/StatusButton'
+import { useAuth } from '../auth/useAuth'
 import { apiRequest } from '../services/api'
 
-export function ManagerUsersPage({ session, saveSession }) {
+const ROLE_OPTIONS = [
+  { value: 'consumer', label: 'Consumidor' },
+  { value: 'kitchen', label: 'Cozinha' },
+  { value: 'manager', label: 'Gestor' },
+]
+
+export function ManagerUsersPage({ heading = 'Utilizadores' }) {
+  const { session, saveSession } = useAuth()
   const [users, setUsers] = useState([])
   const [form, setForm] = useState({
     name: '',
@@ -21,6 +32,9 @@ export function ManagerUsersPage({ session, saveSession }) {
   useEffect(() => {
     loadUsers()
   }, [])
+
+  const updateField = (field) => (event) =>
+    setForm((current) => ({ ...current, [field]: event.target.value }))
 
   const submit = async (event) => {
     event.preventDefault()
@@ -69,13 +83,13 @@ export function ManagerUsersPage({ session, saveSession }) {
       <div className="page-heading">
         <div>
           <span className="eyebrow">Área do gestor</span>
-          <h1>Utilizadores</h1>
+          <h1>{heading}</h1>
           <p>Criar contas e consultar nomes e níveis de acesso.</p>
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      <AlertMessage tone="danger" message={error} />
+      <AlertMessage tone="success" message={notice} />
 
       <div className="manager-layout">
         <form className="manager-form account-form" onSubmit={submit}>
@@ -83,28 +97,14 @@ export function ManagerUsersPage({ session, saveSession }) {
           <div className="form-grid">
             <label>
               Nome
-              <input
-                value={form.name}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    name: event.target.value,
-                  }))
-                }
-                required
-              />
+              <input value={form.name} onChange={updateField('name')} required />
             </label>
             <label>
               Email
               <input
                 type="email"
                 value={form.email}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    email: event.target.value,
-                  }))
-                }
+                onChange={updateField('email')}
                 required
               />
             </label>
@@ -114,33 +114,22 @@ export function ManagerUsersPage({ session, saveSession }) {
                 type="password"
                 minLength="6"
                 value={form.password}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    password: event.target.value,
-                  }))
-                }
+                onChange={updateField('password')}
                 required
               />
             </label>
             <label className="full-width">
               Papel
-              <select
-                value={form.role}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    role: event.target.value,
-                  }))
-                }
-              >
-                <option value="consumer">Consumidor</option>
-                <option value="kitchen">Cozinha</option>
-                <option value="manager">Gestor</option>
+              <select value={form.role} onChange={updateField('role')}>
+                {ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
-          <button className="btn btn-primary">Criar conta</button>
+          <StatusButton label="Criar conta" />
         </form>
 
         <aside className="menu-summary">
@@ -156,15 +145,15 @@ export function ManagerUsersPage({ session, saveSession }) {
                   <select
                     className="role-select"
                     value={user.role}
-                    onChange={(event) =>
-                      updateRole(user.id, event.target.value)
-                    }
+                    onChange={(event) => updateRole(user.id, event.target.value)}
                     disabled={updatingUserId === user.id}
                     aria-label={`Alterar papel de ${user.name}`}
                   >
-                    <option value="consumer">Consumidor</option>
-                    <option value="kitchen">Cozinha</option>
-                    <option value="manager">Gestor</option>
+                    {ROLE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -174,4 +163,8 @@ export function ManagerUsersPage({ session, saveSession }) {
       </div>
     </section>
   )
+}
+
+ManagerUsersPage.propTypes = {
+  heading: PropTypes.string,
 }

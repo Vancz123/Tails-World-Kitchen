@@ -1,14 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { removeSession } from '../../auth/sessionStorage'
+import { useAuth } from '../../auth/useAuth'
+import { RoleBadge } from '../RoleBadge'
 import { apiRequest } from '../../services/api'
 
-const ROLE_LABELS = {
-  consumer: 'Consumidor',
-  manager: 'Gestor',
-  kitchen: 'Cozinha',
-}
-
-export function AppShell({ session, children }) {
+export function AppShell({ onLogout, children }) {
+  const { session, clearSession } = useAuth()
   const navigate = useNavigate()
   const goTo = (pathname, hash) =>
     navigate({ pathname, ...(hash ? { hash: `#${hash}` } : {}) })
@@ -20,7 +16,7 @@ export function AppShell({ session, children }) {
       console.error('Não foi possível terminar a sessão no servidor.', error)
     }
 
-    removeSession()
+    clearSession()
     window.location.replace(`${window.location.origin}/`)
   }
 
@@ -33,7 +29,10 @@ export function AppShell({ session, children }) {
         </button>
         <nav className="navbar-links" aria-label="Navegação principal">
           {session?.role === 'consumer' && (
-            <button type="button" onClick={() => goTo('/consumer', 'wait')}>
+            <button
+              type="button"
+              onClick={() => goTo('/orders', 'wait')}
+            >
               Espera do pedido
             </button>
           )}
@@ -107,12 +106,12 @@ export function AppShell({ session, children }) {
         </nav>
         {session && (
           <div className="topbar-actions">
-            <span className="role-pill">{ROLE_LABELS[session.role]}</span>
+            <RoleBadge role={session.role} />
             <span className="user-name">Olá! {session.name}</span>
             <button
               type="button"
               className="btn btn-outline-light btn-sm"
-              onClick={logout}
+              onClick={() => (onLogout ? onLogout() : logout())}
             >
               Logout
             </button>

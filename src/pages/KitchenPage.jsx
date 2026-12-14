@@ -1,8 +1,49 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import PropTypes from 'prop-types'
+import { AlertMessage } from '../components/AlertMessage'
+import { EmptyState } from '../components/EmptyState'
+import { MessageCard } from '../components/MessageCard'
+import { PageHeading } from '../components/PageHeading'
 import { apiRequest } from '../services/api'
 
-export function KitchenPage() {
+const STATUS_CONFIG = {
+  new: {
+    label: 'Novo',
+    tone: 'new',
+    actionLabel: 'Começar preparação',
+    nextStatus: 'preparing',
+  },
+  preparing: {
+    label: 'A ser feito',
+    tone: 'preparing',
+    actionLabel: 'Marcar como feito',
+    nextStatus: 'ready',
+  },
+  ready: {
+    label: 'Feito',
+    tone: 'ready',
+    actionLabel: 'Confirmar receção pelo consumidor',
+    nextStatus: 'received',
+  },
+  received: {
+    label: 'Recebido',
+    tone: 'received',
+    actionLabel: 'Pedido recebido ✓',
+  },
+}
+
+const formatOrderTime = (createdAt) => {
+  if (!createdAt) return 'Agora'
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return 'Agora'
+  return date.toLocaleTimeString('pt-PT', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+export function KitchenPage({ refreshIntervalMs = 5000, heading }) {
   const location = useLocation()
   const [orders, setOrders] = useState([])
   const [error, setError] = useState('')
@@ -14,9 +55,9 @@ export function KitchenPage() {
 
   useEffect(() => {
     loadOrders()
-    const interval = window.setInterval(loadOrders, 5000)
+    const interval = window.setInterval(loadOrders, refreshIntervalMs)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [refreshIntervalMs])
 
   useEffect(() => {
     const section = location.hash.slice(1)
@@ -45,81 +86,56 @@ export function KitchenPage() {
 
   return (
     <section id="kitchen" className="page kitchen-page">
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">Área da cozinha</span>
-          <h1>Pedidos do chefe</h1>
-          <p>
-            Os pedidos aparecem aqui como uma feature da cozinha. Atualiza o
-            estado à medida que são preparados.
-          </p>
-        </div>
-        <button className="btn btn-outline-primary" onClick={loadOrders}>
-          Atualizar
-        </button>
-      </div>
+      <PageHeading
+        eyebrow="Área da cozinha"
+        title={heading || 'Pedidos do chefe'}
+        description="Os pedidos aparecem aqui como uma feature da cozinha. Atualiza o estado à medida que são preparados."
+        action={
+          <button className="btn btn-outline-primary" onClick={loadOrders}>
+            Atualizar
+          </button>
+        }
+      />
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      <AlertMessage tone="danger" message={error} />
       {orders.length === 0 && (
-        <div className="empty-state">
-          <span>✦</span>
-          <h2>A cozinha está pronta!</h2>
-          <p>Novos pedidos aparecerão aqui automaticamente.</p>
-        </div>
+        <EmptyState
+          title="A cozinha está pronta!"
+          description="Novos pedidos aparecerão aqui automaticamente."
+        />
       )}
       <div id="orders" className="order-grid">
-        {orders.map((order) => (
-          <article className={`order-card status-${order.status}`} key={order.id}>
-            <div className="order-header">
-              <span>Pedido #{order.id}</span>
-              <strong>
-                {order.status === 'new'
-                  ? 'Novo'
-                  : order.status === 'preparing'
-                    ? 'A ser feito'
-                    : order.status === 'ready'
-                      ? 'Feito'
-                      : 'Recebido'}
-              </strong>
-            </div>
-            <h2>{order.customer}</h2>
-            <ul>
-              {order.items.map((item, index) => (
-                <li key={`${item}-${index}`}>{item}</li>
-              ))}
-            </ul>
-            <div className="order-actions">
-              {order.status === 'new' && (
-                <button
-                  className="btn btn-primary"
-                  onClick={() => updateStatus(order.id, 'preparing')}
-                >
-                  Começar preparação
-                </button>
-              )}
-              {order.status === 'preparing' && (
-                <button
-                  className="btn btn-success"
-                  onClick={() => updateStatus(order.id, 'ready')}
-                >
-                  Marcar como feito
-                </button>
-              )}
-              {order.status === 'ready' && (
-                <button
-                  className="btn btn-outline-success"
-                  onClick={() => updateStatus(order.id, 'received')}
-                >
-                  Confirmar receção pelo consumidor
-                </button>
-              )}
-              {order.status === 'received' && (
-                <span className="delivered-label">Pedido recebido ✓</span>
-              )}
-            </div>
-          </article>
-        ))}
+        {orders.map((order) => {
+          const status = STATUS_CONFIG[order.status] || STATUS_CONFIG.new
+
+          return (
+            <MessageCard
+              key={order.id}
+              name={order.customer}
+              role={`Pedido #${order.id} · ${status.label}`}
+              time={formatOrderTime(order.createdAt)}
+              statusTone={status.tone}
+              actionLabel={status.actionLabel}
+              onAction={
+                status.nextStatus
+                  ? () => updateStatus(order.id, status.nextStatus)
+                  : undefined
+              }
+            >
+              <ul>
+                {order.items.map((item, index) => (
+                  <li key={`${item}-${index}`}>{item}</li>
+                ))}
+              </ul>
+            </MessageCard>
+          )
+        })}
       </div>
     </section>
   )
+}
+
+KitchenPage.propTypes = {
+  refreshIntervalMs: PropTypes.number,
+  heading: PropTypes.string,
 }

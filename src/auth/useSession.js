@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import {
   readSession,
   removeSession,
@@ -18,5 +18,26 @@ export function useSession() {
     setSession(null)
   }
 
-  return { session, saveSession, clearSession }
+  const isAuthenticated = Boolean(session)
+  const userName = session?.name ?? ''
+  const userRole = session?.role ?? null
+
+  const hasRole = useCallback(
+    (...roles) => Boolean(session) && roles.some((role) => session.role === role),
+    [session],
+  )
+
+  return useMemo(
+    () => ({
+      session,
+      saveSession,
+      clearSession,
+      isAuthenticated,
+      userName,
+      userRole,
+      hasRole,
+    }),
+    // Recalcular sempre que a sessão mudar (os valores derivados dependem dela)
+    [session, isAuthenticated, userName, userRole, hasRole],
+  )
 }

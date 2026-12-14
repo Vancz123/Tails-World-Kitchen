@@ -1,9 +1,18 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import PropTypes from 'prop-types'
 import tailsImage from '../assets/tails-adventure.png'
+import { AlertMessage } from '../components/AlertMessage'
+import { StatusButton } from '../components/StatusButton'
+import { useAuth } from '../auth/useAuth'
 import { apiRequest } from '../services/api'
 
-export function LoginPage({ session, saveSession }) {
+export function LoginPage({
+  title = 'Entrar na aventura',
+  heading = 'Uma aventura de sabor em todo o mundo!',
+  registerLabel = 'Criar conta de Consumidor',
+}) {
+  const { session, saveSession } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -37,7 +46,7 @@ export function LoginPage({ session, saveSession }) {
       <div className="login-card">
         <div className="login-copy">
           <span className="eyebrow">Bem-vindo ao restaurante</span>
-          <h1>Uma aventura de sabor em todo o mundo!</h1>
+          <h1>{heading}</h1>
           <p>
             Inicia sessão com a tua conta numa cozinha inspirada nas viagens
             de Sonic e Tails.
@@ -48,7 +57,7 @@ export function LoginPage({ session, saveSession }) {
           </div>
         </div>
         <form className="login-form" onSubmit={submit}>
-          <h2>Entrar na aventura</h2>
+          <h2>{title}</h2>
           <label>
             Email
             <input
@@ -69,16 +78,17 @@ export function LoginPage({ session, saveSession }) {
               required
             />
           </label>
-          {error && <div className="alert alert-danger">{error}</div>}
-          <button className="btn btn-primary btn-lg w-100" disabled={loading}>
-            {loading ? 'A entrar...' : 'Começar a aventura'}
-          </button>
+          <AlertMessage tone="danger" message={error} />
+          <StatusButton
+            label={loading ? 'A entrar...' : 'Começar a aventura'}
+            disabled={loading}
+          />
           <button
             type="button"
             className="btn btn-link w-100 mt-2"
             onClick={() => navigate('/register')}
           >
-            Criar conta de Consumidor
+            {registerLabel}
           </button>
           <small className="manager-hint">
             Contas iniciais:
@@ -92,4 +102,10 @@ export function LoginPage({ session, saveSession }) {
       <img className="tails-hero" src={tailsImage} alt="Tails e Sonic" />
     </section>
   )
+}
+
+LoginPage.propTypes = {
+  title: PropTypes.string,
+  heading: PropTypes.string,
+  registerLabel: PropTypes.string,
 }

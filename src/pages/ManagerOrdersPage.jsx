@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { AlertMessage } from '../components/AlertMessage'
+import { StatusButton } from '../components/StatusButton'
 import { apiRequest } from '../services/api'
 
-export function ManagerOrdersPage() {
+const STATUS_FLOW = {
+  new: { label: 'Novo', next: 'preparing', actionLabel: 'Colocar a ser feito', tone: 'primary' },
+  preparing: { label: 'A ser feito', next: 'ready', actionLabel: 'Marcar como feito', tone: 'success' },
+  ready: { label: 'Feito' },
+  received: { label: 'Recebido' },
+}
+
+export function ManagerOrdersPage({ heading, emptyMessage }) {
   const [orders, setOrders] = useState([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -35,60 +45,54 @@ export function ManagerOrdersPage() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">Área do gestor</span>
-          <h1>Pedidos dos consumidores</h1>
+          <h1>{heading || 'Pedidos dos consumidores'}</h1>
           <p>Acompanhar preparação e conclusão.</p>
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      <AlertMessage tone="danger" message={error} />
+      <AlertMessage tone="success" message={notice} />
       <div className="manager-orders">
-        {orders.map((order) => (
-          <article className={`order-card status-${order.status}`} key={order.id}>
-            <div className="order-header">
-              <span>
-                Pedido #{order.id} · {order.customer}
-              </span>
-              <strong>
-                {order.status === 'new'
-                  ? 'Novo'
-                  : order.status === 'preparing'
-                    ? 'A ser feito'
-                    : order.status === 'ready'
-                      ? 'Feito'
-                      : 'Recebido'}
-              </strong>
-            </div>
-            <p>{order.items.join(' + ')}</p>
-            <div className="order-actions">
-              {order.status === 'new' && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => updateOrder(order.id, 'preparing')}
-                >
-                  Colocar a ser feito
-                </button>
-              )}
-              {order.status === 'preparing' && (
-                <button
-                  type="button"
-                  className="btn btn-success"
-                  onClick={() => updateOrder(order.id, 'ready')}
-                >
-                  Marcar como feito
-                </button>
-              )}
-              {order.status === 'ready' && (
-                <span className="delivered-label">A aguardar receção</span>
-              )}
-              {order.status === 'received' && (
-                <span className="delivered-label">Pedido recebido ✓</span>
-              )}
-            </div>
-          </article>
-        ))}
+        {orders.length === 0 && emptyMessage && <p>{emptyMessage}</p>}
+        {orders.map((order) => {
+          const config = STATUS_FLOW[order.status] || STATUS_FLOW.new
+
+          return (
+            <article
+              className={`order-card status-${order.status}`}
+              key={order.id}
+            >
+              <div className="order-header">
+                <span>
+                  Pedido #{order.id} · {order.customer}
+                </span>
+                <strong>{config.label}</strong>
+              </div>
+              <p>{order.items.join(' + ')}</p>
+              <div className="order-actions">
+                {config.next ? (
+                  <StatusButton
+                    tone={config.tone}
+                    label={config.actionLabel}
+                    onClick={() => updateOrder(order.id, config.next)}
+                  />
+                ) : (
+                  <span className="delivered-label">
+                    {order.status === 'ready'
+                      ? 'A aguardar receção'
+                      : 'Pedido recebido ✓'}
+                  </span>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
+}
+
+ManagerOrdersPage.propTypes = {
+  heading: PropTypes.string,
+  emptyMessage: PropTypes.string,
 }

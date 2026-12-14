@@ -1,4 +1,4 @@
-import { initialUsers } from './users.js'
+import { initialUsers, buildTestUsers } from './users.js'
 import { loadMenuState } from './persistence.js'
 
 const initialMenu = [
@@ -43,6 +43,35 @@ const persistentMenu = loadMenuState({
   locations: initialLocations,
   nextMenuId: 10,
 })
+
+// Repõe sempre as contas de teste no arranque do servidor,
+// mesmo que tenham sido apagadas ou alteradas em sessões anteriores.
+export const restoreTestAccounts = () => {
+  const testUsers = buildTestUsers()
+  let restored = 0
+
+  testUsers.forEach((testUser) => {
+    const existing = store.users.find(
+      (user) => user.email === testUser.email,
+    )
+    if (!existing) {
+      store.users.push(testUser)
+      restored += 1
+    } else if (
+      existing.passwordHash !== testUser.passwordHash ||
+      existing.role !== testUser.role
+    ) {
+      existing.passwordHash = testUser.passwordHash
+      existing.role = testUser.role
+      restored += 1
+    }
+  })
+
+  const nextId = Math.max(...store.users.map((user) => user.id), 0) + 1
+  if (nextId > store.nextUserId) store.nextUserId = nextId
+
+  return restored
+}
 
 export const store = {
   users: initialUsers.map((user) => ({ ...user })),

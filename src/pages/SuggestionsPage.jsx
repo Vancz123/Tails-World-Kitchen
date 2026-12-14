@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import tailsFoodPlaceholder from '../assets/tails-food-placeholder.png'
+import PropTypes from 'prop-types'
+import { AlertMessage } from '../components/AlertMessage'
+import { DishList } from '../components/DishList'
+import { SuggestionCard } from '../components/SuggestionCard'
+import { StatusButton } from '../components/StatusButton'
 import { apiRequest } from '../services/api'
-
 
 const readPhoto = (file) =>
   new Promise((resolve, reject) => {
@@ -11,9 +15,9 @@ const readPhoto = (file) =>
     reader.readAsDataURL(file)
   })
 
-export function SuggestionsPage() {
+export function SuggestionsPage({ defaultLocation = 'Apotos', maxPhotoMb = 4 }) {
   const [name, setName] = useState('')
-  const [location, setLocation] = useState('Apotos')
+  const [location, setLocation] = useState(defaultLocation)
   const [customLocation, setCustomLocation] = useState('')
   const [description, setDescription] = useState('')
   const [starter, setStarter] = useState('')
@@ -46,8 +50,8 @@ export function SuggestionsPage() {
       setError('Escolhe um ficheiro de imagem.')
       return
     }
-    if (file.size > 4 * 1024 * 1024) {
-      setError('A foto deve ter no máximo 4 MB.')
+    if (file.size > maxPhotoMb * 1024 * 1024) {
+      setError(`A foto deve ter no máximo ${maxPhotoMb} MB.`)
       return
     }
 
@@ -56,6 +60,17 @@ export function SuggestionsPage() {
     } catch (requestError) {
       setError(requestError.message)
     }
+  }
+
+  const resetForm = () => {
+    setName('')
+    setLocation(defaultLocation)
+    setCustomLocation('')
+    setDescription('')
+    setStarter('')
+    setMain('')
+    setDessert('')
+    setPhoto('')
   }
 
   const submit = async (event) => {
@@ -77,14 +92,7 @@ export function SuggestionsPage() {
           photo,
         }),
       })
-      setName('')
-      setLocation('Apotos')
-      setCustomLocation('')
-      setDescription('')
-      setStarter('')
-      setMain('')
-      setDessert('')
-      setPhoto('')
+      resetForm()
       event.target.reset()
       await loadSuggestions()
       setNotice('Sugestão enviada para o menu!')
@@ -102,14 +110,14 @@ export function SuggestionsPage() {
           <span className="eyebrow">Ideias para a cozinha</span>
           <h1>Sugestões para o menu</h1>
           <p>
-            Todos podem sugerir um novo prato. Partilha o nome, a descrição e uma
-            foto inspiradora.
+            Todos podem sugerir um novo prato. Partilha o nome, a descrição e
+            uma foto inspiradora.
           </p>
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      <AlertMessage tone="danger" message={error} />
+      <AlertMessage tone="success" message={notice} />
 
       <div className="suggestions-layout">
         <form className="suggestion-form" onSubmit={submit}>
@@ -202,43 +210,43 @@ export function SuggestionsPage() {
               <span className="location-tag">Sugestão</span>
               <h3>{name || 'Nome do prato'}</h3>
               <p>{description || 'A descrição da sugestão aparece aqui.'}</p>
-              <div className="dish-list">
-                <span>Entrada: {starter || '---'}</span>
-                <span>Principal: {main || '---'}</span>
-                <span>Sobremesa: {dessert || '---'}</span>
-              </div>
+              <DishList starter={starter} main={main} dessert={dessert} />
             </div>
           </article>
-          <button className="btn btn-primary" disabled={loading || !photo}>
-            {loading ? 'A enviar...' : 'Enviar sugestão'}
-          </button>
+          <StatusButton
+            label={loading ? 'A enviar...' : 'Enviar sugestão'}
+            disabled={loading || !photo}
+          />
         </form>
 
         <div className="suggestion-list">
           <span className="eyebrow">Sugestões recebidas</span>
-          <h2>{suggestions.length} ideia{suggestions.length !== 1 ? 's' : ''}</h2>
+          <h2>
+            {suggestions.length} ideia
+            {suggestions.length !== 1 ? 's' : ''}
+          </h2>
           {suggestions.length === 0 && (
             <p>Ainda não há sugestões. Sê o primeiro a enviar uma!</p>
           )}
           {suggestions.map((suggestion) => (
-            <article className="suggestion-display-card" key={suggestion.id}>
-              <img src={suggestion.photo} alt={suggestion.name} />
-              <div className="suggestion-display-body">
-                <span className="location-tag">
-                  {suggestion.location} · Sugestão
-                </span>
-                <h3>{suggestion.name}</h3>
-                <p>{suggestion.description}</p>
-                <div className="dish-list">
-                  <span>Entrada: {suggestion.starter}</span>
-                  <span>Principal: {suggestion.main}</span>
-                  <span>Sobremesa: {suggestion.dessert}</span>
-                </div>
-              </div>
-            </article>
+            <SuggestionCard
+              key={suggestion.id}
+              photo={suggestion.photo}
+              location={suggestion.location}
+              name={suggestion.name}
+              description={suggestion.description}
+              starter={suggestion.starter}
+              main={suggestion.main}
+              dessert={suggestion.dessert}
+            />
           ))}
         </div>
       </div>
     </section>
   )
+}
+
+SuggestionsPage.propTypes = {
+  defaultLocation: PropTypes.string,
+  maxPhotoMb: PropTypes.number,
 }

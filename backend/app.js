@@ -1,6 +1,12 @@
 import express from 'express'
 import bodyParser from 'body-parser'
 import routes from './routes/index.js'
+import { restoreTestAccounts } from './data/store.js'
+
+const restoredAccounts = restoreTestAccounts()
+if (restoredAccounts > 0) {
+  console.log(`Contas de teste repostas: ${restoredAccounts}.`)
+}
 
 const app = express()
 const port = process.env.PORT || 3000

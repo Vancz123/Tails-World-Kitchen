@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { AlertMessage } from '../components/AlertMessage'
+import { SuggestionCard } from '../components/SuggestionCard'
+import { StatusButton } from '../components/StatusButton'
 import { apiRequest } from '../services/api'
 
-export function ManagerSuggestionsPage() {
+export function ManagerSuggestionsPage({ emptyMessage }) {
   const [suggestions, setSuggestions] = useState([])
   const [prices, setPrices] = useState({})
   const [error, setError] = useState('')
@@ -47,57 +51,54 @@ export function ManagerSuggestionsPage() {
         </div>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
-      {notice && <div className="alert alert-success">{notice}</div>}
+      <AlertMessage tone="danger" message={error} />
+      <AlertMessage tone="success" message={notice} />
       {suggestions.length === 0 && (
-        <p>Ainda não existem sugestões para analisar.</p>
+        <p>{emptyMessage || 'Ainda não existem sugestões para analisar.'}</p>
       )}
 
       <div className="suggestion-review-grid">
         {suggestions.map((suggestion) => (
-          <article className="suggestion-display-card" key={suggestion.id}>
-            <img src={suggestion.photo} alt={suggestion.name} />
-            <div className="suggestion-display-body">
-              <span className="location-tag">
-                {suggestion.location} · Sugestão
-              </span>
-              <h3>{suggestion.name}</h3>
-              <p>{suggestion.description}</p>
-              <div className="dish-list">
-                <span>Entrada: {suggestion.starter}</span>
-                <span>Principal: {suggestion.main}</span>
-                <span>Sobremesa: {suggestion.dessert}</span>
+          <SuggestionCard
+            key={suggestion.id}
+            photo={suggestion.photo}
+            location={suggestion.location}
+            name={suggestion.name}
+            description={suggestion.description}
+            starter={suggestion.starter}
+            main={suggestion.main}
+            dessert={suggestion.dessert}
+          >
+            {suggestion.status === 'accepted' ? (
+              <span className="delivered-label">Já está no menu ✓</span>
+            ) : (
+              <div className="suggestion-review-actions">
+                <input
+                  type="number"
+                  min="1"
+                  step=".01"
+                  placeholder="Preço (€)"
+                  value={prices[suggestion.id] || ''}
+                  onChange={(event) =>
+                    setPrices((current) => ({
+                      ...current,
+                      [suggestion.id]: event.target.value,
+                    }))
+                  }
+                />
+                <StatusButton
+                  label="Adicionar ao menu"
+                  onClick={() => addToMenu(suggestion)}
+                />
               </div>
-              {suggestion.status === 'accepted' ? (
-                <span className="delivered-label">Já está no menu ✓</span>
-              ) : (
-                <div className="suggestion-review-actions">
-                  <input
-                    type="number"
-                    min="1"
-                    step=".01"
-                    placeholder="Preço (€)"
-                    value={prices[suggestion.id] || ''}
-                    onChange={(event) =>
-                      setPrices((current) => ({
-                        ...current,
-                        [suggestion.id]: event.target.value,
-                      }))
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => addToMenu(suggestion)}
-                  >
-                    Adicionar ao menu
-                  </button>
-                </div>
-              )}
-            </div>
-          </article>
+            )}
+          </SuggestionCard>
         ))}
       </div>
     </section>
   )
+}
+
+ManagerSuggestionsPage.propTypes = {
+  emptyMessage: PropTypes.string,
 }

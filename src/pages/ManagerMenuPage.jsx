@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
 import { menuPhotos } from '../data/menuPhotos'
 import { apiRequest } from '../services/api'
 
@@ -22,7 +23,7 @@ const readPhoto = (file) =>
     reader.readAsDataURL(file)
   })
 
-export function ManagerMenuPage() {
+export function ManagerMenuPage({ heading = 'Publicar menu', maxPhotoMb = 4 }) {
   const [menu, setMenu] = useState([])
   const [locations, setLocations] = useState([])
   const [form, setForm] = useState(initialForm)
@@ -55,8 +56,8 @@ export function ManagerMenuPage() {
       setError('Escolhe um ficheiro de imagem.')
       return
     }
-    if (file.size > 4 * 1024 * 1024) {
-      setError('A foto deve ter no máximo 4 MB.')
+    if (file.size > maxPhotoMb * 1024 * 1024) {
+      setError(`A foto deve ter no máximo ${maxPhotoMb} MB.`)
       return
     }
 
@@ -103,7 +104,7 @@ export function ManagerMenuPage() {
       <div className="page-heading">
         <div>
           <span className="eyebrow">Área do gestor</span>
-          <h1>Publicar menu</h1>
+          <h1>{heading}</h1>
           <p>Criar experiências completas com foto, local e preço.</p>
         </div>
       </div>
@@ -210,4 +211,9 @@ export function ManagerMenuPage() {
       </div>
     </section>
   )
+}
+
+ManagerMenuPage.propTypes = {
+  heading: PropTypes.string,
+  maxPhotoMb: PropTypes.number,
 }

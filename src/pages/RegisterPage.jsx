@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import PropTypes from 'prop-types'
 import tailsImage from '../assets/tails-adventure.png'
+import { AlertMessage } from '../components/AlertMessage'
+import { StatusButton } from '../components/StatusButton'
+import { useAuth } from '../auth/useAuth'
 import { apiRequest } from '../services/api'
 
-export function RegisterPage({ session }) {
+export function RegisterPage({
+  heading = 'Junta-te à aventura!',
+  submitLabel = 'Registar como Consumidor',
+  loginLabel = 'Já tenho conta',
+  minPasswordLength = 6,
+}) {
+  const { session } = useAuth()
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -43,7 +53,7 @@ export function RegisterPage({ session }) {
       <div className="login-card">
         <div className="login-copy">
           <span className="eyebrow">Nova conta</span>
-          <h1>Junta-te à aventura!</h1>
+          <h1>{heading}</h1>
           <p>
             O registo público cria apenas uma conta de Consumidor. O gestor
             atribui os restantes papéis.
@@ -72,7 +82,7 @@ export function RegisterPage({ session }) {
             Senha
             <input
               type="password"
-              minLength="6"
+              minLength={minPasswordLength}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
@@ -82,26 +92,34 @@ export function RegisterPage({ session }) {
             Confirmar senha
             <input
               type="password"
-              minLength="6"
+              minLength={minPasswordLength}
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
               required
             />
           </label>
-          {error && <div className="alert alert-danger">{error}</div>}
-          <button className="btn btn-primary btn-lg w-100" disabled={loading}>
-            {loading ? 'A criar...' : 'Registar como Consumidor'}
-          </button>
+          <AlertMessage tone="danger" message={error} />
+          <StatusButton
+            label={loading ? 'A criar...' : submitLabel}
+            disabled={loading}
+          />
           <button
             type="button"
             className="btn btn-link w-100 mt-2"
             onClick={() => navigate('/login')}
           >
-            Já tenho conta
+            {loginLabel}
           </button>
         </form>
       </div>
       <img className="tails-hero" src={tailsImage} alt="Tails e Sonic" />
     </section>
   )
+}
+
+RegisterPage.propTypes = {
+  heading: PropTypes.string,
+  submitLabel: PropTypes.string,
+  loginLabel: PropTypes.string,
+  minPasswordLength: PropTypes.number,
 }
